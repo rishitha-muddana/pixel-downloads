@@ -1,0 +1,41 @@
+name: Tests
+
+# Tries the extension in real browsers, on every kind of computer people use.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.browser }} on ${{ matrix.computer }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { computer: Windows, os: windows-latest, browser: Chrome, channel: chrome }
+          - { computer: Windows, os: windows-latest, browser: Edge, path: 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe' }
+          - { computer: Mac, os: macos-latest, browser: Chrome, channel: chrome }
+          - { computer: Mac, os: macos-latest, browser: Edge, path: /Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge }
+          - { computer: Linux, os: ubuntu-latest, browser: Chrome, channel: chrome }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      PUPPETEER_SKIP_DOWNLOAD: true
+      CHANNEL: ${{ matrix.channel }}
+      BROWSER: ${{ matrix.path }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+        if: runner.os != 'Linux'
+      - run: xvfb-run -a npm test
+        if: runner.os == 'Linux'
+      - run: npm run zip

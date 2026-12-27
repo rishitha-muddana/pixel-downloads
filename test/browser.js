@@ -1,0 +1,100 @@
+// Starts a real browser with the extension in it, and a small website that sends all kinds of files.
+import { createServer } from 'node:http';
+import { resolve } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
+import puppeteer from 'puppeteer';
+
+const EXTENSION = resolve(import.meta.dirname, '../extension');
+
+/** /slow/trip.zip takes a few seconds, /quick/ is instant, /nosize/ doesn't say how big it is, /broken/ stops halfway. */
+async function startSite() {
+  const server = createServer(async ({ url }, response) => {
+    const [, kind, name] = url.split('/');
+    if (!name) return response.writeHead(200, { 'content-type': 'text/html' }).end('<h1>Files</h1>');
+    const parts = kind === 'quick' ? 1 : 20, part = Buffer.alloc(100_000, name);
+    const headers = { 'content-type': 'application/octet-stream', 'content-disposition': `attachment; filename="${name}"` };
+    if (kind !== 'nosize') headers['content-length'] = parts * part.length;
+    response.writeHead(200, headers);
+    for (let i = 0; i < parts; i++) {
+      if (kind === 'broken' && i === 8) return response.destroy();
+      response.write(part);
+      if (kind !== 'quick') await sleep(150);
+    }
+    response.end();
+  });
+  await new Promise(ready => server.listen(0, '127.0.0.1', ready));
+  return { server, site: `http://127.0.0.1:${server.address().port}` };
+}
+
+export async function start() {
+  const { server, site } = await startSite();
+  const browser = await puppeteer.launch({
+    headless: false,
+    pipe: true,
+    enableExtensions: true,
+    executablePath: process.env.BROWSER || undefined,
+    channel: process.env.BROWSER ? undefined : process.env.CHANNEL || undefined,
+    args: ['--no-first-run', ...process.env.CI || process.getuid?.() === 0 ? ['--no-sandbox'] : []],
+  });
+  const id = await browser.installExtension(EXTENSION);
+  const hello = await browser.waitForTarget(target => target.url().includes('choose.html?welcome'), { timeout: 15000 });
+  const welcome = await hello.page();
+
+  let page;
+
+  return {
+    browser, id, welcome,
+    /** Runs something inside the extension, from its own page, so it works even when the helper is asleep. */
+    inside: (run, ...values) => welcome.evaluate(run, ...values),
+    batch: () => welcome.evaluate(async () => (await chrome.storage.session.get('batch')).batch ?? null),
+    /** Clicks a link to a file. Every file gets a new tab, because browsers don't let one page start many downloads by itself. */
+    async get(kind, name) {
+      await page?.close();
+      page = await browser.newPage();
+      await page.goto(site);
+      await page.evaluate(href => { const link = document.createElement('a'); link.href = href; document.body.append(link); link.click(); }, `/${kind}/${name}`);
+    },
+    async until(what, check, limit = 20000) {
+      const end = Date.now() + limit;
+      for (;;) {
+        const batch = await this.batch();
+        if (await check(batch)) return batch;
+        if (Date.now() > end) throw new Error(`Waited too long for: ${what}. Last seen: ${JSON.stringify(batch)}`);
+        await sleep(60);
+      }
+    },
+    /** What a click on the head does. */
+    async openPanel() {
+      await page?.bringToFront();
+      await this.inside(() => chrome.action.openPopup());
+      return this.panel();
+    },
+    badge: () => welcome.evaluate(() => chrome.action.getBadgeText({})),
+    /** The panel, if it is open. */
+    async panel(limit = 4000) {
+      const target = await browser.waitForTarget(target => target.url().includes('panel.html'), { timeout: limit }).catch(() => null);
+      return target && target.asPage();
+    },
+    /** Chrome does this by itself when an extension has nothing to do for a while. */
+    async putToSleep() {
+      const helper = browser.targets().find(target => target.type() === 'service_worker' && target.url().includes(id));
+      await (await helper.worker()).close();
+    },
+    async tidyUp() {
+      await this.inside(async () => {
+        for (const { id, state } of await chrome.downloads.search({})) {
+          if (state === 'in_progress') await chrome.downloads.cancel(id);
+          await chrome.downloads.removeFile(id).catch(() => {});
+          await chrome.downloads.erase({ id });
+        }
+        await chrome.storage.session.clear();
+      });
+    },
+    async stop() {
+      await this.tidyUp();
+      await browser.close();
+      server.closeAllConnections();
+      server.close();
+    },
+  };
+}
