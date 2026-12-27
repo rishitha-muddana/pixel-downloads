@@ -1,0 +1,23 @@
+/* A small card. It always has the same size, so nothing jumps around on the screen. */
+body { display: flex; width: 280px; height: 148px; background: #231a33; color: #cbc0de; font-size: 12.5px; line-height: 1.35; overflow: hidden; user-select: none; }
+:focus-visible { outline: 2px solid #ffd35c; outline-offset: 1px; }
+#stage { flex: none; width: 112px; height: 148px; }
+main { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 11px 11px 6px; }
+
+h1 { font-size: 14px; font-weight: 650; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#line { white-space: pre-line; min-height: 34px; margin-top: 1px; font-variant-numeric: tabular-nums; }
+#actions { display: flex; gap: 6px; margin-top: 6px; }
+#actions button { flex: 1 0 auto; height: 28px; padding: 0 7px; border-radius: 6px; background: #40335a; color: #f0e9fb; font-size: 12px; font-weight: 560; }
+#actions button:hover { background: #4d3f6b; }
+#actions .main { background: #ffd35c; color: #2b1c05; }
+#actions .main:hover { background: #ffe08c; }
+
+#choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+#choices button { display: grid; place-items: center; height: 47px; border-radius: 7px; }
+#choices canvas { width: 32px; height: 32px; }
+#choices button:hover { background: #30254a; }
+#choices [aria-pressed=true] { background: #40335a; box-shadow: inset 0 0 0 2px #ffd35c; }
+
+nav { display: flex; justify-content: space-between; margin: auto -5px 0; }
+nav button { padding: 4px 5px; border-radius: 5px; font-size: 12px; color: #b9acd0; }
+nav button:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }

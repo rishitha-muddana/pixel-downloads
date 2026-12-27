@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pixel Downloads</title>
+<link rel="stylesheet" href="look.css">
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+<canvas id="stage" role="img"></canvas>
+<main>
+  <section id="now">
+    <h1 id="title"></h1>
+    <p id="line" role="status"></p>
+    <div id="actions"></div>
+  </section>
+  <section id="choices" role="group" aria-label="Who gets built" hidden></section>
+  <nav>
+    <button id="change">Change</button>
+    <button id="more">All downloads</button>
+  </nav>
+</main>
+<script type="module" src="panel.js"></script>
+</body>
+</html>

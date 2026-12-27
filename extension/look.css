@@ -1,0 +1,9 @@
+/* Shared by the panel and the page. */
+@font-face { font-family: "Schibsted Grotesk"; src: url(fonts/schibsted-grotesk.woff2) format("woff2"); font-weight: 400 900; }
+@font-face { font-family: "Pixelify Sans"; src: url(fonts/pixelify-sans.woff2) format("woff2"); font-weight: 400 700; }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body { font: 16px/1.45 "Schibsted Grotesk", system-ui, sans-serif; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+canvas { image-rendering: pixelated; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
