@@ -1,0 +1,18 @@
+{
+  "name": "pixel-downloads",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A Chrome extension: a tiny pixel character builds itself while your file downloads.",
+  "homepage": "https://rishitha-muddana.github.io/pixel-downloads/",
+  "repository": "github:rishitha-muddana/pixel-downloads",
+  "author": "Rishitha Muddana",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "zip": "node scripts/zip.js",
+    "site": "node scripts/site.js"
+  },
+  "devDependencies": { "puppeteer": "^24.0.0" }
+}
