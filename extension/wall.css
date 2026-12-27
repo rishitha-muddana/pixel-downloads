@@ -1,0 +1,19 @@
+.wall .tabs, .wall .styles { display: flex; flex-wrap: wrap; gap: 8px; }
+.wall .styles { margin-top: 12px; min-height: 38px; align-items: center; color: var(--mid); }
+.wall .tabs button, .wall .styles button { padding: 9px 16px; border-radius: 4px; font-weight: 620; background: var(--pale); }
+.wall .styles button { padding: 6px 13px; font-size: 15px; }
+.wall .tabs button:hover, .wall .styles button:hover { background: #fff; }
+.wall .tabs button[aria-pressed=true], .wall .styles button[aria-pressed=true] { background: var(--navy); color: #fff; }
+.wall .people { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 10px 6px; margin-top: 18px; }
+.wall .people b { align-self: end; padding: 0 2px; font-size: 14px; line-height: 1.2; font-weight: 640; text-align: center; }
+.wall .people button { position: relative; display: grid; justify-items: center; padding: 4px 0 2px; border-radius: 6px; }
+.wall .people canvas { position: relative; width: 96px; height: 128px; }
+.wall .people button::before { content: ""; position: absolute; left: 22%; right: 22%; bottom: 5px; height: 9px; border-radius: 50%; background: var(--shade); }
+.wall .people button:hover { background: var(--pale); }
+.wall .people button[aria-pressed=true] { background: #fff; box-shadow: 0 0 0 3px var(--navy); }
+@media (max-width: 920px) { .wall .people canvas { width: 72px; height: 96px; } .wall .people b { font-size: 12px; } }
+@media (max-width: 700px) {
+  .wall .people { gap: 6px 0; }
+  .wall .people canvas { width: 100%; max-width: 48px; height: auto; }
+  .wall .people b { display: none; }
+}

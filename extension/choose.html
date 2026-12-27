@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choose who builds your downloads</title>
+<link rel="icon" href="icons/icon-32.png">
+<link rel="stylesheet" href="look.css">
+<link rel="stylesheet" href="wall.css">
+<link rel="stylesheet" href="choose.css">
+</head>
+<body>
+<main>
+  <section id="pin" hidden>
+    <h2>One more step: pin it to the toolbar</h2>
+    <p>Click the puzzle piece <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5a2 2 0 1 1 4 0v1h5v5h1a2 2 0 1 1 0 4h-1v5h-5v-1a2 2 0 1 0-4 0v1H4v-5h1a2 2 0 1 0 0-4H4V6h5z"/></svg> at the top right of your browser, then the pin next to <b>Pixel Downloads</b>. This message goes away when it worked.</p>
+  </section>
+  <h1>Who builds your downloads?</h1>
+  <p class="intro">Click somebody. Their head fills up in your toolbar while a file downloads. Click the head to see all of them, with arms and legs.</p>
+  <button id="practice">See it build</button>
+  <span id="soon">Watch the little head at the top right. Nothing is really downloaded.</span>
+  <section id="wall"></section>
+  <section id="settings">
+    <h2>Settings</h2>
+    <label><input type="checkbox" id="openPanel"><span><b>Open the small window by itself</b>Turn this on to see your character with every download, without clicking the head.</span></label>
+    <label><input type="checkbox" id="hideChrome"><span><b>Hide the browser's own download button</b>Turn this off to have both. If your browser is worried about a file, the head gets a red mark and the small window takes you to the warning.</span></label>
+  </section>
+</main>
+<script type="module" src="choose.js"></script>
+</body>
+</html>
