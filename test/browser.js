@@ -52,6 +52,7 @@ export async function start() {
       await page?.close();
       page = await browser.newPage();
       await page.goto(site);
+      for (let i = 0; i < 40 && browser.targets().some(target => target.url().includes('panel.html')); i++) await sleep(50); // a new tab closes the panel
       await page.evaluate(href => { const link = document.createElement('a'); link.href = href; document.body.append(link); link.click(); }, `/${kind}/${name}`);
     },
     async until(what, check, limit = 20000) {
@@ -65,9 +66,17 @@ export async function start() {
     },
     /** What a click on the head does. */
     async openPanel() {
-      await page?.bringToFront();
-      await this.inside(() => chrome.action.openPopup());
-      return this.panel();
+      // The browser says no while the last panel is still closing. A person would click again.
+      for (const end = Date.now() + 5000; ; await sleep(100)) {
+        try {
+          await welcome.bringToFront();
+          await page?.bringToFront();
+          await this.inside(() => chrome.action.openPopup());
+          return this.panel();
+        } catch (error) {
+          if (Date.now() > end) throw error;
+        }
+      }
     },
     /** The red mark on the head. It's drawn a moment after the extension knows about the problem. */
     async redMark(limit = 3000) {
