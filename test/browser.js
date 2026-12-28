@@ -69,7 +69,12 @@ export async function start() {
       await this.inside(() => chrome.action.openPopup());
       return this.panel();
     },
-    badge: () => welcome.evaluate(() => chrome.action.getBadgeText({})),
+    /** The red mark on the head. It's drawn a moment after the extension knows about the problem. */
+    async redMark(limit = 3000) {
+      for (const end = Date.now() + limit; await this.inside(() => chrome.action.getBadgeText({})) !== '!'; await sleep(30)) {
+        if (Date.now() > end) throw new Error('The red mark is missing');
+      }
+    },
     /** The panel, if it is open. */
     async panel(limit = 4000) {
       const target = await browser.waitForTarget(target => target.url().includes('panel.html'), { timeout: limit }).catch(() => null);

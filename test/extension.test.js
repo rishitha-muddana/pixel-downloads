@@ -102,7 +102,7 @@ test('a lost connection is shown', each, async () => {
   await it.get('broken', 'half.zip');
   const batch = await it.until('stopped', is('stopped'));
   assert.equal(batch.words[1], 'The connection was lost');
-  assert.equal(await it.badge(), '!');
+  await it.redMark();
 });
 
 test('it goes on after Chrome put it to sleep', each, async () => {
@@ -117,7 +117,7 @@ test('a risky file waits for the person, with the browser\'s own warning', each,
   await it.get('quick', 'something.crx');
   const batch = await it.until('check', is('check'));
   assert.equal(batch.words[1], 'This file may not be safe');
-  assert.equal(await it.badge(), '!');
+  await it.redMark();
   const [item] = await it.inside(() => chrome.downloads.search({}));
   assert.equal(item.state, 'in_progress');
 });
@@ -125,6 +125,7 @@ test('a risky file waits for the person, with the browser\'s own warning', each,
 test('the one you choose is the one you get', each, async () => {
   await it.welcome.bringToFront();
   await it.welcome.click('.tabs button:nth-child(3)');
+  await it.welcome.waitForSelector('[title="Triceratops in blue"]');
   await it.welcome.click('[title="Triceratops in blue"]');
   await it.welcome.waitForSelector('[title="Triceratops in blue"][aria-pressed=true]');
   for (const name of ['a.txt', 'b.txt']) {
