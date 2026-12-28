@@ -18,13 +18,15 @@
 
 ## See it in 41 seconds
 
-https://rishitha-muddana.github.io/pixel-downloads/#video
+https://github.com/user-attachments/assets/a8953d4e-f29f-4191-acc5-80a8ae0fc8ce
 
 It has sound. If the video doesn't show here, [watch it on the page](https://rishitha-muddana.github.io/pixel-downloads/#video).
 
-## What it does
+## Why
 
-Every browser shows the same small gray icon when you download something. Pixel Downloads puts somebody there instead.
+Waiting for a download is boring, and every browser shows it with the same small icon. Pixel Downloads puts somebody there instead, somebody you picked, who gets built while you wait.
+
+## What it does
 
 1. **You download a file**, from any website: photos, homework, music, anything.
 2. **A little head fills up with color** in your toolbar, exactly as fast as the file arrives. Half a file is half a head.
@@ -228,6 +230,8 @@ This is what a cat looks like in [`siamese.js`](extension/characters/siamese.js)
 
 ## Credits
 
-Made by [Rishitha Muddana](https://github.com/rishitha-muddana). The characters are original, and so is the music in the video. The fonts are [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans) and [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk), both with the [Open Font License](extension/fonts/pixelify-sans-license.txt).
+The characters are original, and so is the music in the video. The fonts are [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans) and [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk), both with the Open Font License.
 
-[MIT license](LICENSE)
+## License
+
+[MIT](LICENSE). Made by [Rishitha Muddana](https://github.com/rishitha-muddana).
