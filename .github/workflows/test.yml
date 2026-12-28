@@ -4,6 +4,7 @@ name: Tests
 on:
   push:
     branches: [main]
+    paths-ignore: ['**.md', 'docs/**', 'site/**'] # words and pictures can't break the extension
   pull_request:
   workflow_dispatch:
 

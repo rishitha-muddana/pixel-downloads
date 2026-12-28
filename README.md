@@ -131,7 +131,7 @@ Click the head, then **Change**, then **See everyone**, and scroll down.
 | Permission | Why |
 | --- | --- |
 | `downloads` | To know how far a file is, and for Pause, Resume and Cancel |
-| `downloads.open` | For the **Open file** button |
+| `downloads.open` | For the **Open** button |
 | `downloads.ui` | To hide the browser's own download button |
 | `storage` | To remember who you picked, on your computer |
 
