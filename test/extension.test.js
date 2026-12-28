@@ -17,7 +17,7 @@ const button = async label => {
 };
 
 test('a file builds somebody, and the file is really there', each, async () => {
-  await it.get('slow', 'trip-photos.zip');
+  await it.get('long', 'trip-photos.zip');
   const building = await it.until('half of it', batch => batch?.progress > 0.4);
   assert.equal(building.phase, 'building');
   assert.match(building.words[0], /^trip-photos.*zip$/);
@@ -83,7 +83,7 @@ test('files at the same time build one character together', each, async () => {
 });
 
 test('pause, resume and cancel', each, async () => {
-  await it.get('slow', 'long.zip');
+  await it.get('long', 'long.zip');
   await it.until('building', batch => batch?.progress > 0.1);
   await button('Pause');
   const paused = await it.until('paused', is('paused'));
@@ -114,8 +114,16 @@ test('it goes on after Chrome put it to sleep', each, async () => {
 });
 
 test('a risky file waits for the person, with the browser\'s own warning', each, async () => {
-  await it.get('quick', 'something.crx');
-  const batch = await it.until('check', is('check'));
+  // Every browser has its own list of files it warns about.
+  let batch;
+  for (const kind of ['crx', 'command', 'terminal', 'inetloc', 'exe']) {
+    await it.get('quick', `something.${kind}`);
+    batch = await it.until('check or ready', batch => ['check', 'ready'].includes(batch?.phase) && batch.files.some(file => file.name.endsWith(kind)));
+    if (batch.phase === 'check') break;
+    console.log(`This browser doesn't warn about .${kind} files`);
+    await it.tidyUp();
+  }
+  assert.equal(batch.phase, 'check');
   assert.equal(batch.words[1], 'This file may not be safe');
   await it.redMark();
   const [item] = await it.inside(() => chrome.downloads.search({}));

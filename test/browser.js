@@ -6,7 +6,7 @@ import puppeteer from 'puppeteer';
 
 const EXTENSION = resolve(import.meta.dirname, '../extension');
 
-/** /slow/trip.zip takes a few seconds, /quick/ is instant, /nosize/ doesn't say how big it is, /broken/ stops halfway. */
+/** /slow/trip.zip takes 3 seconds, /long/ takes 12, /quick/ is instant, /nosize/ doesn't say how big it is, /broken/ stops halfway. */
 async function startSite() {
   const server = createServer(async ({ url }, response) => {
     const [, kind, name] = url.split('/');
@@ -18,7 +18,7 @@ async function startSite() {
     for (let i = 0; i < parts; i++) {
       if (kind === 'broken' && i === 8) return response.destroy();
       response.write(part);
-      if (kind !== 'quick') await sleep(150);
+      if (kind !== 'quick') await sleep(kind === 'long' ? 600 : 150);
     }
     response.end();
   });
