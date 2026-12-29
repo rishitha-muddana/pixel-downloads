@@ -64,9 +64,9 @@ chrome.downloads.onErased.addListener(async id => {
   if (batch?.ids.includes(id)) turn();
 });
 
-/** Starts a new character, unless one is still being built. */
+/** Starts a new character, unless one is still being built. A real file ends a practice run. */
 function begin() {
-  if (!isOver()) return;
+  if (!isOver() && !batch.pretend) return;
   clearTimeout(hopping);
   clearTimeout(glowing);
   batch = fresh();

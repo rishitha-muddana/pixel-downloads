@@ -175,3 +175,12 @@ test('practice downloads nothing', each, async () => {
   assert.equal(batch.words[0], 'practice.zip');
   assert.deepEqual(await it.inside(() => chrome.downloads.search({})), []);
 });
+
+test('a real file ends the practice run', each, async () => {
+  await it.welcome.bringToFront();
+  await it.welcome.click('#practice');
+  await it.until('practice', is('building'));
+  await it.get('slow', 'real.zip');
+  await it.until('the real file', batch => batch?.phase === 'building' && batch.files[0]?.name === 'real.zip');
+  assert.equal((await it.until('ready', is('ready'))).words[0], 'real.zip');
+});
