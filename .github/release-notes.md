@@ -8,4 +8,4 @@ A tiny pixel character builds itself while your file downloads. When it waves, y
 
 The [page](https://rishitha-muddana.github.io/pixel-downloads/#install) shows every step for your computer and your browser.
 
-In this version: 336 characters (girls, boys, dinosaurs, dogs and cats), a surprise mode, pause, resume and cancel, several downloads at once, and a file your browser is worried about always waits for you.
+There are 336 characters (girls, boys, dinosaurs, dogs and cats), a surprise mode, pause, resume and cancel, several downloads at once, and a file your browser is worried about always waits for you.
