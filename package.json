@@ -1,6 +1,6 @@
 {
   "name": "pixel-downloads",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "A Chrome extension: a tiny pixel character builds itself while your file downloads.",
   "homepage": "https://rishitha-muddana.github.io/pixel-downloads/",

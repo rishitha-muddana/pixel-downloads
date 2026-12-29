@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Pixel Downloads",
   "short_name": "Pixel Downloads",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "A tiny pixel character builds itself while your file downloads. When it waves, your file is ready.",
   "author": "Rishitha Muddana",
   "homepage_url": "https://rishitha-muddana.github.io/pixel-downloads/",
