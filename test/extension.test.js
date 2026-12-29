@@ -105,6 +105,20 @@ test('a lost connection is shown', each, async () => {
   await it.redMark();
 });
 
+test('"Try again" goes on where it stopped, and brings the red mark and the gold tile back', each, async () => {
+  await it.get('flaky', 'again.zip');
+  await it.until('stopped', is('stopped'));
+  await it.redMark();
+  await button('Try again'); // opening the panel to click it takes the red mark away
+  await it.until('further, and stopped again', batch => batch?.phase === 'stopped' && batch.files[0].got > 1_000_000);
+  await sleep(300);
+  assert.equal((await it.batch()).seen, true, 'the panel is still open, so somebody saw it');
+  await it.closePanel();
+  await it.inside(async () => { const [item] = await chrome.downloads.search({}); await chrome.downloads.resume(item.id); });
+  const ready = await it.until('ready', is('ready'));
+  assert.equal(ready.seen, false, 'nobody looked yet, so the tile is gold');
+});
+
 test('it goes on after Chrome put it to sleep', each, async () => {
   await it.get('slow', 'sleepy.zip');
   await it.until('building', batch => batch?.progress > 0.2);

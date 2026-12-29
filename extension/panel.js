@@ -15,11 +15,16 @@ let shown = 0; // how much is built on the stage, which follows the real progres
 
 const BUTTONS = {
   building: [['Pause', () => tell('pause')], ['Cancel', () => tell('stop')]],
-  paused: [['Resume', () => tell('resume'), 'main'], ['Cancel', () => tell('stop')]],
+  paused: [['Resume', goOn, 'main'], ['Cancel', () => tell('stop')]],
   check: [['See warning', allDownloads, 'main'], ['Cancel', () => tell('stop')]],
   ready: [['Open', openFile, 'main'], ['Show in folder', showFile]],
-  stopped: [['Try again', () => tell('resume'), 'main']],
+  stopped: [['Try again', goOn, 'main']],
 };
+
+/** The browser only tries a broken download again for a person who just clicked, and only this window knows about the click. */
+function goOn() {
+  for (const file of batch.files) if (file.paused || file.canResume) chrome.downloads.resume(file.id).catch(() => {});
+}
 
 const doneFiles = () => batch.files.filter(file => file.state === 'complete');
 

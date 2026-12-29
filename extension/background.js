@@ -84,6 +84,7 @@ async function turn() {
   const before = mine.phase;
   const now = files.length ? look(files, mine.progress, Date.now() - mine.started) : { phase: 'gone', progress: 0 };
   Object.assign(mine, now, { files, words: wordsFor(now.phase, files) });
+  if (!isOver()) mine.seen = false; // after "Try again" there is something new to see
 
   if (before !== mine.phase) {
     if (mine.phase === 'ready') { mine.finished = Date.now(); hop(); glowing = setTimeout(lookedAt, GLOW); }
@@ -162,12 +163,6 @@ const answers = {
   },
   async pause() {
     await Promise.all(batch.files.filter(file => file.state === 'in_progress').map(file => chrome.downloads.pause(file.id).catch(() => {})));
-    turn();
-  },
-  async resume() {
-    const files = batch.files.filter(file => file.paused || file.canResume);
-    if (batch.phase === 'stopped') Object.assign(batch, { phase: 'building', started: 0 });
-    await Promise.all(files.map(file => chrome.downloads.resume(file.id).catch(() => {})));
     turn();
   },
 };

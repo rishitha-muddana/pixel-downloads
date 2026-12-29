@@ -6,17 +6,22 @@ import puppeteer from 'puppeteer';
 
 const EXTENSION = resolve(import.meta.dirname, '../extension');
 
-/** /slow/trip.zip takes 3 seconds, /long/ takes 12, /quick/ is instant, /nosize/ doesn't say how big it is, /broken/ stops halfway. */
+/** /slow/trip.zip takes 3 seconds, /long/ takes 12, /quick/ is instant, /nosize/ doesn't say how big it is, /broken/ stops halfway, and /flaky/ breaks 12 times before it works. */
 async function startSite() {
-  const server = createServer(async ({ url }, response) => {
+  const tries = {};
+  const server = createServer(async ({ url, headers: { range } }, response) => {
     const [, kind, name] = url.split('/');
     if (!name) return response.writeHead(200, { 'content-type': 'text/html' }).end('<h1>Files</h1>');
     const parts = kind === 'quick' ? 1 : 20, part = Buffer.alloc(100_000, name);
     const headers = { 'content-type': 'application/octet-stream', 'content-disposition': `attachment; filename="${name}"` };
-    if (kind !== 'nosize') headers['content-length'] = parts * part.length;
-    response.writeHead(200, headers);
-    for (let i = 0; i < parts; i++) {
-      if (kind === 'broken' && i === 8) return response.destroy();
+    const from = kind === 'flaky' && range ? Number(range.match(/\d+/)[0]) : 0, size = parts * part.length;
+    if (kind !== 'nosize') headers['content-length'] = size - from;
+    if (kind === 'flaky') Object.assign(headers, { etag: `"${name}"`, 'accept-ranges': 'bytes', ...from && { 'content-range': `bytes ${from}-${size - 1}/${size}` } });
+    const time = tries[url] = (tries[url] ?? 0) + 1;
+    response.writeHead(from ? 206 : 200, headers);
+    if (from) response.write(Buffer.alloc((part.length - from % part.length) % part.length, name));
+    for (let i = Math.ceil(from / part.length); i < parts; i++) {
+      if ((kind === 'broken' && i === 8) || (kind === 'flaky' && time < 13 && i === time)) return response.destroy();
       response.write(part);
       if (kind !== 'quick') await sleep(kind === 'long' ? 600 : 150);
     }
@@ -88,6 +93,10 @@ export async function start() {
     async panel(limit = 4000) {
       const target = await browser.waitForTarget(target => target.url().includes('panel.html'), { timeout: limit }).catch(() => null);
       return target && target.asPage();
+    },
+    /** What a click anywhere else does. */
+    async closePanel() {
+      await (await this.panel(300))?.close();
     },
     /** Chrome does this by itself when an extension has nothing to do for a while. */
     async putToSleep() {

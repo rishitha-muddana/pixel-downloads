@@ -53,6 +53,13 @@ test('writes sizes the way people do', () => {
   assert.deepEqual([0, 999, 1000, 1536, 48 * 1024 ** 2, 5.5 * 1024 ** 3].map(size), ['0 bytes', '999 bytes', '1 KB', '1.5 KB', '48 MB', '5.5 GB']);
 });
 
+test('leaves out the files that somebody cancelled', () => {
+  const cancelled = file({ state: 'interrupted', error: 'USER_CANCELED', totalBytes: 900, filename: 'big.zip' });
+  assert.deepEqual(wordsFor('building', [file(), cancelled]), ['trip.zip', '50 bytes of 100 bytes']);
+  assert.deepEqual(wordsFor('paused', [file({ paused: true }), cancelled]), ['trip.zip', 'Paused at 50 bytes of 100 bytes']);
+  assert.deepEqual(wordsFor('stopped', [file(lost), cancelled]), ['trip.zip', 'The connection was lost']);
+});
+
 test('says what is happening in plain words', () => {
   const now = Date.now(), ends = new Date(now + 119_000).toISOString();
   assert.deepEqual(wordsFor('building', [file()], now), ['trip.zip', '50 bytes of 100 bytes']);
@@ -63,4 +70,6 @@ test('says what is happening in plain words', () => {
   assert.deepEqual(wordsFor('ready', [file(done), file({ ...lost, filename: 'b.pdf' })]), ['trip.zip', 'Your file is ready, but b.pdf didn\'t arrive']);
   assert.deepEqual(wordsFor('stopped', [file(lost)]), ['trip.zip', 'The connection was lost']);
   assert.deepEqual(wordsFor('stopped', [file({ ...lost, error: 'SOMETHING_NEW' })]), ['trip.zip', 'The download stopped']);
+  assert.deepEqual(wordsFor('building', [file({ estimatedEndTime: new Date(now + 3_600_000).toISOString() })], now), ['trip.zip', '50 bytes of 100 bytes\n1 hour left']);
+  assert.deepEqual(wordsFor('building', [file({ estimatedEndTime: new Date(now + 5_400_000).toISOString() })], now), ['trip.zip', '50 bytes of 100 bytes\n1.5 hours left']);
 });

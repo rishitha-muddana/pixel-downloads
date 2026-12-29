@@ -80,7 +80,8 @@ function timeLeft(files, now) {
   if (!(seconds > 2)) return '';
   if (seconds < 60) return `\n${Math.ceil(seconds)} sec left`;
   if (seconds < 3600) return `\n${Math.ceil(seconds / 60)} min left`;
-  return `\n${Math.ceil(seconds / 360) / 10} hours left`;
+  const hours = Math.ceil(seconds / 360) / 10;
+  return `\n${hours} ${hours === 1 ? 'hour' : 'hours'} left`;
 }
 
 const PROBLEMS = {
@@ -97,7 +98,7 @@ const PROBLEMS = {
 /** The name of the file, and what is happening to it. */
 export function wordsFor(phase, files, now = Date.now()) {
   const waiting = files.filter(file => file.state === 'in_progress'), done = files.filter(file => file.state === 'complete');
-  const showing = { ready: done, stopped: files, check: waiting.filter(file => file.risky) }[phase] ?? waiting.concat(done);
+  const showing = { ready: done, stopped: files.filter(file => !file.cancelled), check: waiting.filter(file => file.risky) }[phase] ?? waiting.concat(done);
   const title = showing.length === 1 ? showing[0].name || 'Your download' : `${showing.length} files`;
 
   if (phase === 'ready') {
@@ -111,8 +112,8 @@ export function wordsFor(phase, files, now = Date.now()) {
     const why = Object.keys(PROBLEMS).find(key => problem.startsWith(key));
     return [title, PROBLEMS[why] ?? 'The download stopped'];
   }
-  const got = files.reduce((sum, file) => sum + file.got, 0);
-  const total = waiting.concat(done).every(file => file.total) && files.reduce((sum, file) => sum + file.total, 0);
+  const got = showing.reduce((sum, file) => sum + file.got, 0);
+  const total = showing.every(file => file.total) && showing.reduce((sum, file) => sum + file.total, 0);
   const amount = total ? `${size(got)} of ${size(total)}` : `${size(got)} so far`;
   return [title, phase === 'paused' ? `Paused at ${amount}` : amount + timeLeft(waiting, now)];
 }
